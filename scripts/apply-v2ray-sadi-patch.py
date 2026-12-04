@@ -26,8 +26,8 @@ new_function = '''
             withContext(ioDispatcher) {
                 try {
                     val feeds = listOf(
-                        Triple(PUBLIC_VMESS_SUBSCRIPTION_ID, PUBLIC_VMESS_SUBSCRIPTION_URL, "V2ray Sadi - VMess"),
-                        Triple(PUBLIC_SS_SUBSCRIPTION_ID, PUBLIC_SS_SUBSCRIPTION_URL, "V2ray Sadi - Shadowsocks")
+                        Triple(PUBLIC_CURATED_SUBSCRIPTION_ID, PUBLIC_CURATED_SUBSCRIPTION_URL, "V2ray Sadi - VMess"),
+                        Triple(PUBLIC_FALLBACK_SUBSCRIPTION_ID, PUBLIC_FALLBACK_SUBSCRIPTION_URL, "V2ray Sadi - Shadowsocks")
                     )
                     var totalConfigCount = 0
                     var totalSuccessCount = 0
@@ -80,7 +80,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_VMESS_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_VMESS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/protocol/vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/protocol/ss"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_VMESS_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_VMESS_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_SS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/mini.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
@@ -277,7 +277,7 @@ replace_once(bottom,
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 replace_once(bottom,
     """                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .background(Color(0xFFFFD54F))
 """,
     """                        .clip(CircleShape)
                         .background(Color(0xCC10243B))
@@ -292,10 +292,10 @@ replace_once(theme,
     "    secondary = Color(0xFF9A8CFF), // Soft violet")
 replace_once(theme,
     "val colorPing = Color(0xFF009966) // Green",
-    "val colorPing = Color.White // High-contrast ping values")
+    "val colorPing = Color(0xFF009966) // Green")
 replace_once(theme,
     "val colorPingRed = Color(0xFFFF0099) // Pink Red",
-    "val colorPingRed = Color.White // High-contrast ping values")
+    "val colorPingRed = Color(0xFFFF0099) // Red")
 replace_once(theme,
     "    tertiary = Color(0xFF83D6B5), // Mint Green",
     "    tertiary = Color(0xFF60D5FF), // Ice blue")
