@@ -313,7 +313,7 @@ replace_once(bottom,
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
 replace_once(bottom,
     """                        .clip(CircleShape)
-                        .background(Color(0xFFFFD54F))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
 """,
     """                        .clip(CircleShape)
                         .background(Color(0xFFFFD54F))
