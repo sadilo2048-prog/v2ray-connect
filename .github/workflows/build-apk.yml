@@ -30,6 +30,7 @@ jobs:
       - name: Install Pillow for launcher icon generation
         run: python3 -m pip install pillow
 
+      - name: Apply V2ray Sadi branding, public config button, and icon
         run: |
           python3 scripts/apply-v2ray-sadi-patch.py
 
