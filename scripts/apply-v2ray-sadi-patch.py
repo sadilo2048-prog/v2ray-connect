@@ -84,4 +84,18 @@ replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
     '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n')
 
-print("Applied V2ray Sadi branding and one-tap public subscription integration.")
+# Install the approved V2ray Sadi launcher artwork at all Android densities.
+import base64
+from PIL import Image
+
+icon_data = base64.b64decode(Path("assets/v2ray-sadi-icon.png.b64").read_text().strip())
+icon_source = Image.open(io.BytesIO(icon_data)).convert("RGB")
+for density, pixels in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+    resource_dir = root / f"res/mipmap-{density}"
+    resource_dir.mkdir(parents=True, exist_ok=True)
+    rendered = icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS)
+    for filename in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+        rendered.save(resource_dir / filename, format="PNG", optimize=True)
+
+icon_source.resize((512, 512), Image.Resampling.LANCZOS).save(root / "ic_launcher-web.png", format="PNG", optimize=True)
+print("Applied V2ray Sadi branding, public config button, and custom launcher icon.")
