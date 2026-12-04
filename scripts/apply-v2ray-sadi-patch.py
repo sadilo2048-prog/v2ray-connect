@@ -26,15 +26,15 @@ new_function = '''
             withContext(ioDispatcher) {
                 try {
                     val feeds = listOf(
-                        Triple(PUBLIC_CURATED_SUBSCRIPTION_ID, PUBLIC_CURATED_SUBSCRIPTION_URL, "V2ray Sadi - VMess"),
-                        Triple(PUBLIC_FALLBACK_SUBSCRIPTION_ID, PUBLIC_FALLBACK_SUBSCRIPTION_URL, "V2ray Sadi - Shadowsocks")
+                        Triple(PUBLIC_CURATED_SUBSCRIPTION_ID, PUBLIC_CURATED_SUBSCRIPTION_URL, "V2ray Sadi - Curated"),
+                        Triple(PUBLIC_FALLBACK_SUBSCRIPTION_ID, PUBLIC_FALLBACK_SUBSCRIPTION_URL, "V2ray Sadi - Backup")
                     )
                     var totalConfigCount = 0
                     var totalSuccessCount = 0
                     var totalFailureCount = 0
                     var totalSkipCount = 0
 
-                    feeds.forEach { (subscriptionId, subscriptionUrl, title) ->
+                    for ((subscriptionId, subscriptionUrl, title) in feeds) {
                         val item = decodeSubscription(subscriptionId) ?: SubscriptionItem()
                         item.remarks = title
                         item.url = subscriptionUrl
@@ -48,11 +48,14 @@ new_function = '''
                         totalSuccessCount += result.successCount
                         totalFailureCount += result.failureCount
                         totalSkipCount += result.skipCount
+                        if (result.configCount > 0) break
                     }
 
                     if (totalConfigCount > 0) {
                         setupGroupTab(forceRefresh = true).join()
-                        subscriptionIdChanged(PUBLIC_VMESS_SUBSCRIPTION_ID)
+                        subscriptionIdChanged(PUBLIC_CURATED_SUBSCRIPTION_ID)
+                        selectedGroupLoadJob?.join()
+                        autoSelectBestServer()
                         toast(getString(
                             R.string.title_update_subscription_result,
                             totalConfigCount,
@@ -80,7 +83,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_VMESS_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_VMESS_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_SS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/mini.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/mini.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
@@ -313,9 +316,15 @@ replace_once(bottom,
                         .background(Color(0xFFFFD54F))
 """,
     """                        .clip(CircleShape)
-                        .background(Color(0xCC10243B))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
-""")
+                        .background(Color(0xFFFFD54F))
+                        """)
+
+replace_once(bottom,
+    """                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = fontSizeSp.sp,""",
+    """                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = Color(0xFF17202A),
+                                fontSize = fontSizeSp.sp,""")
 
 replace_once(theme,
     "    primary = Color(0xFFC0C0C0), // Silver Gray",
