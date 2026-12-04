@@ -27,7 +27,7 @@ new_function = '''
                 try {
                     val item = decodeSubscription(PUBLIC_SUBSCRIPTION_ID)
                         ?: SubscriptionItem()
-                    item.remarks = "V2ray Sadi - Public Nodes"
+                    item.remarks = "V2ray Sadi - Best Tested Public Nodes"
                     item.url = PUBLIC_SUBSCRIPTION_URL
                     item.enabled = true
                     MmkvManager.encodeSubscription(PUBLIC_SUBSCRIPTION_ID, item)
@@ -65,7 +65,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_SUBSCRIPTION_ID = "v2ray-sadi-public"\nprivate const val PUBLIC_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/3000S-HTTP/sNSub/main/output/best59_base64.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_SUBSCRIPTION_ID = "v2ray-sadi-public"\nprivate const val PUBLIC_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best-base64.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
