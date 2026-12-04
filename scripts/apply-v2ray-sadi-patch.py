@@ -20,30 +20,45 @@ replace_once(vm,
     "            MainAction.UpdateSubscriptions -> importConfigViaSub(uiState.value.selectedGroupId)\n",
     "            MainAction.UpdateSubscriptions -> importConfigViaSub(uiState.value.selectedGroupId)\n            MainAction.GetPublicConfig -> getPublicConfig()\n")
 
-new_function = '''
+new_function = ''' 
     private fun getPublicConfig() {
         launchLoading {
             withContext(ioDispatcher) {
                 try {
-                    val item = decodeSubscription(PUBLIC_SUBSCRIPTION_ID)
-                        ?: SubscriptionItem()
-                    item.remarks = "V2ray Sadi - Best Tested Public Nodes"
-                    item.url = PUBLIC_SUBSCRIPTION_URL
-                    item.enabled = true
-                    MmkvManager.encodeSubscription(PUBLIC_SUBSCRIPTION_ID, item)
-
-                    val result = AngConfigManager.updateConfigViaSub(
-                        SubscriptionCache(PUBLIC_SUBSCRIPTION_ID, item)
+                    val feeds = listOf(
+                        Triple(PUBLIC_VMESS_SUBSCRIPTION_ID, PUBLIC_VMESS_SUBSCRIPTION_URL, "V2ray Sadi - VMess"),
+                        Triple(PUBLIC_SS_SUBSCRIPTION_ID, PUBLIC_SS_SUBSCRIPTION_URL, "V2ray Sadi - Shadowsocks")
                     )
-                    if (result.configCount > 0) {
+                    var totalConfigCount = 0
+                    var totalSuccessCount = 0
+                    var totalFailureCount = 0
+                    var totalSkipCount = 0
+
+                    feeds.forEach { (subscriptionId, subscriptionUrl, title) ->
+                        val item = decodeSubscription(subscriptionId) ?: SubscriptionItem()
+                        item.remarks = title
+                        item.url = subscriptionUrl
+                        item.enabled = true
+                        MmkvManager.encodeSubscription(subscriptionId, item)
+
+                        val result = AngConfigManager.updateConfigViaSub(
+                            SubscriptionCache(subscriptionId, item)
+                        )
+                        totalConfigCount += result.configCount
+                        totalSuccessCount += result.successCount
+                        totalFailureCount += result.failureCount
+                        totalSkipCount += result.skipCount
+                    }
+
+                    if (totalConfigCount > 0) {
                         setupGroupTab(forceRefresh = true).join()
-                        subscriptionIdChanged(PUBLIC_SUBSCRIPTION_ID)
+                        subscriptionIdChanged(PUBLIC_VMESS_SUBSCRIPTION_ID)
                         toast(getString(
                             R.string.title_update_subscription_result,
-                            result.configCount,
-                            result.successCount,
-                            result.failureCount,
-                            result.skipCount
+                            totalConfigCount,
+                            totalSuccessCount,
+                            totalFailureCount,
+                            totalSkipCount
                         ))
                     } else {
                         toastError(R.string.toast_failure)
@@ -51,7 +66,7 @@ new_function = '''
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    LogUtil.e(AppConfig.TAG, "Failed to fetch public configs", error)
+                    LogUtil.e(AppConfig.TAG, "Failed to fetch public VMess/SS configs", error)
                     toastError(R.string.toast_failure)
                 }
             }
@@ -65,7 +80,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_SUBSCRIPTION_ID = "v2ray-sadi-public"\nprivate const val PUBLIC_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best-base64.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_VMESS_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_VMESS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/protocol/vmess"\nprivate const val PUBLIC_SS_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/thirtysixpw/v2ray-reaper/main/protocol/ss"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
@@ -275,6 +290,12 @@ replace_once(theme,
 replace_once(theme,
     "    secondary = Color(0xFFf97910), // Orange",
     "    secondary = Color(0xFF9A8CFF), // Soft violet")
+replace_once(theme,
+    "val colorPing = Color(0xFF009966) // Green",
+    "val colorPing = Color.White // High-contrast ping values")
+replace_once(theme,
+    "val colorPingRed = Color(0xFFFF0099) // Pink Red",
+    "val colorPingRed = Color.White // High-contrast ping values")
 replace_once(theme,
     "    tertiary = Color(0xFF83D6B5), // Mint Green",
     "    tertiary = Color(0xFF60D5FF), // Ice blue")
