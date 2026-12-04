@@ -27,6 +27,10 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Apply V2ray Sadi branding and public config button
+        run: |
+          python3 scripts/apply-v2ray-sadi-patch.py
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
