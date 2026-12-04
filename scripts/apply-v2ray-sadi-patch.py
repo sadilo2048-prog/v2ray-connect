@@ -108,7 +108,7 @@ replace_once(vm,
                 removeServer(guid)
                 cacheMutex.withLock { groupDataCache.clear() }
                 setupGroupTab(forceRefresh = true).join()
-                if (getSelectServer().isBlank()) {
+                if (getSelectServer().isNullOrBlank()) {
                     currentServers().firstOrNull()?.guid?.let(::updateSelectedGuid)
                 }
                 toast(getString(R.string.title_del_config_count, 1))
