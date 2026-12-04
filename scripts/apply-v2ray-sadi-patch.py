@@ -65,7 +65,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_SUBSCRIPTION_ID = "v2ray-sadi-public"\nprivate const val PUBLIC_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_SUBSCRIPTION_ID = "v2ray-sadi-public"\nprivate const val PUBLIC_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/3000S-HTTP/sNSub/main/output/best59_base64.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
@@ -84,22 +84,86 @@ replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
     '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n')
 
-# Draw the V2ray Sadi launcher icon directly during the build.
+replace_once(vm,
+    """    fun removeServerAndRefresh(guid: String) {
+        if (guid == uiState.value.selectedGuid) {
+            toast(R.string.toast_action_not_allowed)
+            return
+        }
+        viewModelScope.launch(ioDispatcher) {
+            removeServer(guid)
+            cacheMutex.withLock { groupDataCache.clear() }
+            setupGroupTab(forceRefresh = true).join()
+        }
+    }
+""",
+    """    fun removeServerAndRefresh(guid: String) {
+        if (guid.isBlank()) return
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                if (guid == uiState.value.selectedGuid) {
+                    setSelectServer("")
+                    _uiState.update { it.copy(selectedGuid = null) }
+                }
+                removeServer(guid)
+                cacheMutex.withLock { groupDataCache.clear() }
+                setupGroupTab(forceRefresh = true).join()
+                if (getSelectServer().isBlank()) {
+                    currentServers().firstOrNull()?.guid?.let(::updateSelectedGuid)
+                }
+                toast(getString(R.string.title_del_config_count, 1))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                LogUtil.e(AppConfig.TAG, "Delete profile failed", error)
+                toastError(R.string.toast_failure)
+            }
+        }
+    }
+""")
+
+# Generate both legacy launcher bitmaps and Android adaptive-icon foreground assets.
 from PIL import Image, ImageDraw
 icon_size = 512
 icon_source = Image.new("RGB", (icon_size, icon_size), "#071A2E")
 draw = ImageDraw.Draw(icon_source)
-# Rounded deep-blue tile with a cyan orbital V mark.
 draw.rounded_rectangle((18, 18, 494, 494), radius=112, fill="#0B2744", outline="#1BD5C8", width=10)
 draw.ellipse((106, 106, 406, 406), outline="#1BD5C8", width=22)
 draw.arc((130, 130, 382, 382), start=205, end=335, fill="#FFFFFF", width=20)
 draw.line([(176, 176), (256, 350), (336, 176)], fill="#FFFFFF", width=34, joint="curve")
 draw.ellipse((226, 226, 286, 286), fill="#1BD5C8")
+
+foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+fg = ImageDraw.Draw(foreground)
+fg.ellipse((72, 72, 360, 360), outline="#1BD5C8", width=22)
+fg.arc((94, 94, 338, 338), start=205, end=335, fill="#FFFFFF", width=20)
+fg.line([(138, 132), (216, 316), (294, 132)], fill="#FFFFFF", width=34, joint="curve")
+fg.ellipse((188, 188, 244, 244), fill="#1BD5C8")
+
+resource_root = root / "res"
+(resource_root / "values").mkdir(parents=True, exist_ok=True)
+(resource_root / "values/v2ray_sadi_colors.xml").write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<resources><color name="v2ray_sadi_icon_background">#071A2E</color></resources>\n'
+)
+adaptive = '''<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/v2ray_sadi_icon_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+'''
+adaptive_dir = resource_root / "mipmap-anydpi-v26"
+adaptive_dir.mkdir(parents=True, exist_ok=True)
+(adaptive_dir / "ic_launcher.xml").write_text(adaptive)
+(adaptive_dir / "ic_launcher_round.xml").write_text(adaptive)
+
 for density, pixels in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-    resource_dir = root / f"res/mipmap-{density}"
+    resource_dir = resource_root / f"mipmap-{density}"
     resource_dir.mkdir(parents=True, exist_ok=True)
-    rendered = icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS)
-    for filename in ("ic_launcher.png", "ic_launcher_round.png"):
-        rendered.save(resource_dir / filename, format="PNG", optimize=True)
+    icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher.png", format="PNG", optimize=True)
+    icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher_round.png", format="PNG", optimize=True)
+    fg_pixels = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}[density]
+    foreground.resize((fg_pixels, fg_pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
 icon_source.save(root / "ic_launcher-web.png", format="PNG", optimize=True)
-print("Applied V2ray Sadi branding, public config button, and custom launcher icon.")
+print("Applied V2ray Sadi adaptive/legacy icon, Get Config subscription, and selected-profile deletion fix.")
