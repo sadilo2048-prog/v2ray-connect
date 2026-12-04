@@ -1,5 +1,4 @@
 from pathlib import Path
-import io
 
 root = Path("upstream/V2rayNG/app/src/main")
 vm = root / "java/com/v2ray/ang/vm/MainViewModel.kt"
@@ -85,18 +84,22 @@ replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
     '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n')
 
-# Install the approved V2ray Sadi launcher artwork at all Android densities.
-import base64
-from PIL import Image
-
-icon_data = base64.b64decode(Path("assets/v2ray-sadi-icon.png.b64").read_text().strip())
-icon_source = Image.open(io.BytesIO(icon_data)).convert("RGB")
+# Draw the V2ray Sadi launcher icon directly during the build.
+from PIL import Image, ImageDraw
+icon_size = 512
+icon_source = Image.new("RGB", (icon_size, icon_size), "#071A2E")
+draw = ImageDraw.Draw(icon_source)
+# Rounded deep-blue tile with a cyan orbital V mark.
+draw.rounded_rectangle((18, 18, 494, 494), radius=112, fill="#0B2744", outline="#1BD5C8", width=10)
+draw.ellipse((106, 106, 406, 406), outline="#1BD5C8", width=22)
+draw.arc((130, 130, 382, 382), start=205, end=335, fill="#FFFFFF", width=20)
+draw.line([(176, 176), (256, 350), (336, 176)], fill="#FFFFFF", width=34, joint="curve")
+draw.ellipse((226, 226, 286, 286), fill="#1BD5C8")
 for density, pixels in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
     resource_dir = root / f"res/mipmap-{density}"
     resource_dir.mkdir(parents=True, exist_ok=True)
     rendered = icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS)
-    for filename in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+    for filename in ("ic_launcher.png", "ic_launcher_round.png"):
         rendered.save(resource_dir / filename, format="PNG", optimize=True)
-
-icon_source.resize((512, 512), Image.Resampling.LANCZOS).save(root / "ic_launcher-web.png", format="PNG", optimize=True)
+icon_source.save(root / "ic_launcher-web.png", format="PNG", optimize=True)
 print("Applied V2ray Sadi branding, public config button, and custom launcher icon.")
