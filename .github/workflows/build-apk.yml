@@ -28,14 +28,17 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+          packages: "platform-tools platforms;android-37.1 build-tools;37.0.0"
 
       - name: Install Android NDK
         run: |
-          yes | sdkmanager --install "ndk;29.0.14206865"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          yes | sdkmanager --channel=0 --install "ndk;30.0.16248370"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          sed -i '10i\\
+          \\
+              ndkVersion = "30.0.16248370"' upstream/V2rayNG/app/build.gradle.kts
 
       - name: Build native HEV tunnel libraries
         working-directory: upstream
