@@ -1,4 +1,5 @@
 from pathlib import Path
+import io
 
 root = Path("upstream/V2rayNG/app/src/main")
 vm = root / "java/com/v2ray/ang/vm/MainViewModel.kt"
