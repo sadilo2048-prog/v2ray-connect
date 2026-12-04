@@ -202,6 +202,30 @@ replace_once(vm,
     "    private var bulkTestJob: Job? = null\n",
     "    private var bulkTestJob: Job? = null\n    private var autoSelectBestAfterTest = false\n")
 
+replace_once(manager,
+    "    /**\n     * Parses the configuration via a subscription.\n",
+    """    /**
+     * Keep only successful real-ping results, ranked by the lowest latency.
+     * Failed and untested profiles are excluded from the curated list.
+     */
+    fun keepBestServers(subId: String, limit: Int): Int {
+        val all = MmkvManager.decodeServerList(subId)
+        val ranked = all.mapNotNull { guid ->
+            val delay = MmkvManager.decodeServerAffiliationInfo(guid)?.testDelayMillis ?: 0L
+            if (delay > 0L) guid to delay else null
+        }.sortedBy { it.second }
+        val keep = ranked.take(limit.coerceAtLeast(1)).map { it.first }
+        val keepSet = keep.toHashSet()
+        val remove = all.filterNot { it in keepSet }
+        if (remove.isNotEmpty()) MmkvManager.removeServers(remove, subId)
+        MmkvManager.encodeServerList(keep.toMutableList(), subId)
+        return keep.size
+    }
+
+    /**
+     * Parses the configuration via a subscription.
+""")
+
 replace_once(vm,
     "    fun testAllRealPing(onlyTcp: Boolean = false) {\n",
     """    private fun autoSelectBestServer() {
@@ -226,7 +250,16 @@ replace_once(vm,
         val shouldAutoSelect = autoSelectBestAfterTest
         autoSelectBestAfterTest = false
         resetTestStatus()
-        if (shouldAutoSelect) sortByTestResultsAsync()
+        if (shouldAutoSelect) viewModelScope.launch(ioDispatcher) {
+            val groupId = uiState.value.selectedGroupId
+            if (groupId == PUBLIC_CURATED_SUBSCRIPTION_ID) {
+                AngConfigManager.keepBestServers(groupId, 20)
+                AngConfigManager.sortByTestResultsForSub(groupId)
+                cacheMutex.withLock { groupDataCache.clear() }
+                setupGroupTab(forceRefresh = true).join()
+                loadGroup(groupId).firstOrNull()?.guid?.let(::updateSelectedGuid)
+            }
+        }
 """)
 
 replace_once(vm,
