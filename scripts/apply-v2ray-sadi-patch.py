@@ -173,6 +173,7 @@ theme = root / "java/com/v2ray/ang/ui/mobile/compose/Theme.kt"
 screen = root / "java/com/v2ray/ang/ui/mobile/main/component/MainScreen.kt"
 bottom = root / "java/com/v2ray/ang/ui/mobile/main/component/MainBottomBar.kt"
 menu = root / "java/com/v2ray/ang/ui/mobile/main/component/MainImportMenu.kt"
+tv_topbar = root / "java/com/v2ray/ang/ui/tv/main/TvMainTopBar.kt"
 
 replace_once(contract,
     "    data object GetPublicConfig : MainAction\n",
@@ -229,6 +230,10 @@ replace_once(menu,
 replace_once(screen,
     "                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n",
     "                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n                            MainMoreMenuAction.AutoSelectBest -> onAction(MainAction.AutoSelectBest)\n")
+
+replace_once(tv_topbar,
+    "        MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n",
+    "        MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n        MainMoreMenuAction.AutoSelectBest -> onAction(MainAction.AutoSelectBest)\n")
 
 replace_once(strings,
     '    <string name="get_public_config">Get Config</string>\n',
