@@ -2,6 +2,7 @@ from pathlib import Path
 
 root = Path("upstream/V2rayNG/app/src/main")
 vm = root / "java/com/v2ray/ang/vm/MainViewModel.kt"
+manager = root / "java/com/v2ray/ang/handler/AngConfigManager.kt"
 contract = root / "java/com/v2ray/ang/ui/mobile/main/MainContract.kt"
 topbar = root / "java/com/v2ray/ang/ui/mobile/main/component/MainTopBar.kt"
 strings = root / "res/values/strings.xml"
