@@ -166,4 +166,134 @@ for density, pixels in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxx
     fg_pixels = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}[density]
     foreground.resize((fg_pixels, fg_pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
 icon_source.save(root / "ic_launcher-web.png", format="PNG", optimize=True)
+
+
+# --- V2ray Sadi glass dashboard and smart server selection ---
+theme = root / "java/com/v2ray/ang/ui/mobile/compose/Theme.kt"
+screen = root / "java/com/v2ray/ang/ui/mobile/main/component/MainScreen.kt"
+bottom = root / "java/com/v2ray/ang/ui/mobile/main/component/MainBottomBar.kt"
+menu = root / "java/com/v2ray/ang/ui/mobile/main/component/MainImportMenu.kt"
+
+replace_once(contract,
+    "    data object GetPublicConfig : MainAction\n",
+    "    data object GetPublicConfig : MainAction\n    data object AutoSelectBest : MainAction\n")
+
+replace_once(vm,
+    "            MainAction.GetPublicConfig -> getPublicConfig()\n",
+    "            MainAction.GetPublicConfig -> getPublicConfig()\n            MainAction.AutoSelectBest -> autoSelectBestServer()\n")
+
+replace_once(vm,
+    "    private var bulkTestJob: Job? = null\n",
+    "    private var bulkTestJob: Job? = null\n    private var autoSelectBestAfterTest = false\n")
+
+replace_once(vm,
+    "    fun testAllRealPing(onlyTcp: Boolean = false) {\n",
+    """    private fun autoSelectBestServer() {
+        if (currentServers().isEmpty()) {
+            toastError(R.string.toast_failure)
+            return
+        }
+        autoSelectBestAfterTest = true
+        testAllRealPing()
+    }
+
+    fun testAllRealPing(onlyTcp: Boolean = false) {
+""")
+
+replace_once(vm,
+    """    private fun onTestsFinished(requestId: String) {
+        if (testRequests.completeBulk(requestId) == null) return
+        resetTestStatus()
+""",
+    """    private fun onTestsFinished(requestId: String) {
+        if (testRequests.completeBulk(requestId) == null) return
+        val shouldAutoSelect = autoSelectBestAfterTest
+        autoSelectBestAfterTest = false
+        resetTestStatus()
+        if (shouldAutoSelect) sortByTestResultsAsync()
+""")
+
+replace_once(vm,
+    """                    if (firstServer != null) {
+                        val target = LocateTarget(selectedGroup, firstServer)
+""",
+    """                    if (firstServer != null) {
+                        updateSelectedGuid(firstServer)
+                        val target = LocateTarget(selectedGroup, firstServer)
+""")
+
+replace_once(menu,
+    "    TestAllRealPing(R.string.title_real_ping_all_server),\n",
+    "    TestAllRealPing(R.string.title_real_ping_all_server),\n    AutoSelectBest(R.string.auto_select_best),\n")
+
+replace_once(screen,
+    "                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n",
+    "                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)\n                            MainMoreMenuAction.AutoSelectBest -> onAction(MainAction.AutoSelectBest)\n")
+
+replace_once(strings,
+    '    <string name="get_public_config">Get Config</string>\n',
+    '    <string name="get_public_config">Get Config</string>\n    <string name="auto_select_best">Auto Select Best</string>\n')
+
+replace_once(screen,
+    "import androidx.compose.foundation.layout.Box\n",
+    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.Box\n")
+replace_once(screen,
+    "import androidx.compose.ui.layout.onSizeChanged\n",
+    "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.layout.onSizeChanged\n")
+replace_once(screen,
+    """        Scaffold(
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+""",
+    """        Scaffold(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color(0xFF071426), Color(0xFF10243B), Color(0xFF17162F)))
+            ),
+            containerColor = Color.Transparent,
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
+""")
+
+replace_once(bottom,
+    "import androidx.compose.foundation.background\n",
+    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n")
+replace_once(bottom,
+    """                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+""",
+    """                        .clip(CircleShape)
+                        .background(Color(0xCC10243B))
+                        .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+""")
+
+replace_once(theme,
+    "    primary = Color(0xFFC0C0C0), // Silver Gray",
+    "    primary = Color(0xFF45E4D0), // V2ray Sadi aqua")
+replace_once(theme,
+    "    secondary = Color(0xFFf97910), // Orange",
+    "    secondary = Color(0xFF9A8CFF), // Soft violet")
+replace_once(theme,
+    "    tertiary = Color(0xFF83D6B5), // Mint Green",
+    "    tertiary = Color(0xFF60D5FF), // Ice blue")
+replace_once(theme,
+    "    background = Color(0xFF1C1B1F), // Near Black",
+    "    background = Color(0xFF071426), // Deep navy")
+replace_once(theme,
+    "    surface = Color(0xFF1C1B1F), // Near Black",
+    "    surface = Color(0xCC10243B), // Translucent navy glass")
+replace_once(theme,
+    "    surfaceContainerLowest = Color(0xFF0F0F12), // Near Black",
+    "    surfaceContainerLowest = Color(0xFF081629), // Deep navy")
+replace_once(theme,
+    "    surfaceContainerLow = Color(0xFF1A191D), // Dark Gray",
+    "    surfaceContainerLow = Color(0xFF0B1B30), // Navy glass")
+replace_once(theme,
+    "    surfaceContainer = Color(0xFF1E1D21), // Dark Gray",
+    "    surfaceContainer = Color(0xFF10243B), // Navy glass")
+replace_once(theme,
+    "    surfaceContainerHigh = Color(0xFF282729), // Dark Gray",
+    "    surfaceContainerHigh = Color(0xFF17304A), // Raised glass")
+replace_once(theme,
+    "    surfaceContainerHighest = Color(0xFF333234), // Dark Gray",
+    "    surfaceContainerHighest = Color(0xFF203A55), // Highlight glass")
+print("Applied V2ray Sadi glass dashboard and automatic best-server selection.")
+
 print("Applied V2ray Sadi adaptive/legacy icon, Get Config subscription, and selected-profile deletion fix.")
