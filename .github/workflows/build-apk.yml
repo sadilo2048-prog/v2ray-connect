@@ -27,7 +27,9 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Install Pillow for launcher icon generation\n        run: python3 -m pip install pillow\n\n      - name: Apply V2ray Sadi branding, public config button, and icon
+      - name: Install Pillow for launcher icon generation
+        run: python3 -m pip install pillow
+
         run: |
           python3 scripts/apply-v2ray-sadi-patch.py
 
