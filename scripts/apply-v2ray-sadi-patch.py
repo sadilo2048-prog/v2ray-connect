@@ -389,9 +389,7 @@ replace_once(theme,"surfaceContainerLow = Color(0xFF0B1B30), // Navy glass","sur
 replace_once(theme,"surfaceContainer = Color(0xFF10243B), // Navy glass","surfaceContainer = Color(0xCC292D31), // Graphite glass")
 replace_once(theme,"surfaceContainerHigh = Color(0xFF17304A), // Raised glass","surfaceContainerHigh = Color(0xDD34393D), // Raised graphite glass")
 replace_once(theme,"surfaceContainerHighest = Color(0xFF203A55), // Highlight glass","surfaceContainerHighest = Color(0xEE41474B), // Highlight graphite glass")
-replace_once(theme,"primary = Color(0xFFC0C0C0), // Silver Gray","primary = Color(0xFFD8B66A), // Champagne gold")
 replace_once(theme,"secondary = Color(0xFFf97910), // Orange","secondary = Color(0xFFAA8A4B), // Antique gold")
-replace_once(theme,"tertiary = Color(0xFF83D6B5), // Mint Green","tertiary = Color(0xFFF0D995), // Pale gold")
 replace_once(screen,"top = innerPadding.calculateTopPadding(),","top = (innerPadding.calculateTopPadding() - 7.dp).coerceAtLeast(0.dp),")
 # Configure a persistent signing identity for repeatable APK updates.
 gradle = Path("upstream/V2rayNG/app/build.gradle.kts")
