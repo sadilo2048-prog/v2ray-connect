@@ -96,7 +96,7 @@ replace_once(topbar,
                 TextButton(onClick = { onAction(MainAction.GetPublicConfig) }) {
                     Text(stringResource(R.string.get_public_config))
                 }
-                TextButton(onClick = { onAction(MainAction.RemoveInvalidServers) }) {
+                TextButton(onClick = { onMoreMenuAction(MainMoreMenuAction.DeleteInvalid) }) {
                     Text(stringResource(R.string.remove_failed_configs))
                 }
                 IconButton(onClick = { onSearchToggle(true) }) {
