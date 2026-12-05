@@ -366,6 +366,35 @@ replace_once(theme,
 replace_once(theme,
     "    surfaceContainerHighest = Color(0xFF333234), // Dark Gray",
     "    surfaceContainerHighest = Color(0xFF203A55), // Highlight glass")
+# Configure a persistent signing identity for repeatable APK updates.
+gradle = Path("upstream/V2rayNG/app/build.gradle.kts")
+replace_once(gradle,
+    "    buildTypes {",
+    """    signingConfigs {
+        create("v2raySadi") {
+            storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: error("Missing ANDROID_KEYSTORE_PATH"))
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: error("Missing ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: error("Missing ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: error("Missing ANDROID_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+""")
+replace_once(gradle,
+    """    buildTypes {
+        release {
+""",
+    """    buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("v2raySadi")
+        }
+        release {
+            signingConfig = signingConfigs.getByName("v2raySadi")
+""")
+replace_once(gradle, "        versionCode = 764", "        versionCode = 765")
+print("Configured stable V2ray Sadi APK signing and incremented versionCode to 765.")
+
 print("Applied V2ray Sadi glass dashboard and automatic best-server selection.")
 
 print("Applied V2ray Sadi adaptive/legacy icon, Get Config subscription, and selected-profile deletion fix.")
