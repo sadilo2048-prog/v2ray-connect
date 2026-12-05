@@ -169,7 +169,7 @@ icon_source=make_icon(512)
 foreground=make_icon(432,True)
 resource_root=root/"res"
 (resource_root/"values").mkdir(parents=True,exist_ok=True)
-(resource_root/"values/v2ray_sadi_colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="v2ray_sadi_icon_background">#292D31</color></resources>\\n')
+(resource_root/"values/v2ray_sadi_colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="v2ray_sadi_icon_background">#292D31</color></resources>\n')
 adaptive='''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
 <background android:drawable="@color/v2ray_sadi_icon_background" />
