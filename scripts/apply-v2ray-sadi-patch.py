@@ -96,12 +96,15 @@ replace_once(topbar,
                 TextButton(onClick = { onAction(MainAction.GetPublicConfig) }) {
                     Text(stringResource(R.string.get_public_config))
                 }
+                TextButton(onClick = { onAction(MainAction.RemoveInvalidServers) }) {
+                    Text(stringResource(R.string.remove_failed_configs))
+                }
                 IconButton(onClick = { onSearchToggle(true) }) {
 ''')
 
 replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
-    '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n')
+    '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n    <string name="remove_failed_configs">Clean Failed</string>\n')
 
 replace_once(vm,
     """    fun removeServerAndRefresh(guid: String) {
