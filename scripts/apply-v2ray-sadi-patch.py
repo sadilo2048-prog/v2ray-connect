@@ -382,16 +382,12 @@ replace_once(gradle,
     buildTypes {
 """)
 replace_once(gradle,
-    """    buildTypes {
-        release {
-""",
-    """    buildTypes {
-        debug {
+    "        release {",
+    """        debug {
             signingConfig = signingConfigs.getByName("v2raySadi")
         }
         release {
-            signingConfig = signingConfigs.getByName("v2raySadi")
-""")
+            signingConfig = signingConfigs.getByName("v2raySadi")""")
 replace_once(gradle, "        versionCode = 764", "        versionCode = 765")
 print("Configured stable V2ray Sadi APK signing and incremented versionCode to 765.")
 
