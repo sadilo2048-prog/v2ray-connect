@@ -30,8 +30,7 @@ new_function = '''
                         Triple(PUBLIC_CURATED_SUBSCRIPTION_ID, PUBLIC_CURATED_SUBSCRIPTION_URL, "V2ray Sadi - Curated"),
                         Triple(PUBLIC_FALLBACK_SUBSCRIPTION_ID, PUBLIC_FALLBACK_SUBSCRIPTION_URL, "V2ray Sadi - Backup")
                     )
-                    var totalConfigCount = 0
-                    var totalSuccessCount = 0
+                    var totalConfigCount = 0\n                    var bestFeedCount = 0\n                    var bestFeedId = PUBLIC_CURATED_SUBSCRIPTION_ID\n                    var totalSuccessCount = 0
                     var totalFailureCount = 0
                     var totalSkipCount = 0
 
@@ -49,12 +48,11 @@ new_function = '''
                         totalSuccessCount += result.successCount
                         totalFailureCount += result.failureCount
                         totalSkipCount += result.skipCount
-                        if (result.configCount > 0) break
-                    }
+                        if (result.configCount > bestFeedCount)\n                            bestFeedCount = result.configCount\n                            bestFeedId = subscriptionId\n                    }
 
                     if (totalConfigCount > 0) {
                         setupGroupTab(forceRefresh = true).join()
-                        subscriptionIdChanged(PUBLIC_CURATED_SUBSCRIPTION_ID)
+                        subscriptionIdChanged(bestFeedId)
                         selectedGroupLoadJob?.join()
                         autoSelectBestServer()
                         toast(getString(
@@ -144,51 +142,50 @@ replace_once(vm,
     }
 """)
 
-# Generate both legacy launcher bitmaps and Android adaptive-icon foreground assets.
-from PIL import Image, ImageDraw
-icon_size = 512
-icon_source = Image.new("RGB", (icon_size, icon_size), "#071A2E")
-draw = ImageDraw.Draw(icon_source)
-draw.rounded_rectangle((18, 18, 494, 494), radius=112, fill="#0B2744", outline="#1BD5C8", width=10)
-draw.ellipse((106, 106, 406, 406), outline="#1BD5C8", width=22)
-draw.arc((130, 130, 382, 382), start=205, end=335, fill="#FFFFFF", width=20)
-draw.line([(176, 176), (256, 350), (336, 176)], fill="#FFFFFF", width=34, joint="curve")
-draw.ellipse((226, 226, 286, 286), fill="#1BD5C8")
-
-foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-fg = ImageDraw.Draw(foreground)
-fg.ellipse((72, 72, 360, 360), outline="#1BD5C8", width=22)
-fg.arc((94, 94, 338, 338), start=205, end=335, fill="#FFFFFF", width=20)
-fg.line([(138, 132), (216, 316), (294, 132)], fill="#FFFFFF", width=34, joint="curve")
-fg.ellipse((188, 188, 244, 244), fill="#1BD5C8")
-
-resource_root = root / "res"
-(resource_root / "values").mkdir(parents=True, exist_ok=True)
-(resource_root / "values/v2ray_sadi_colors.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<resources><color name="v2ray_sadi_icon_background">#071A2E</color></resources>\n'
-)
-adaptive = '''<?xml version="1.0" encoding="utf-8"?>
+# Generate a luxury graphite-and-gold V2ray Sadi launcher icon.
+from PIL import Image, ImageDraw, ImageFont
+def make_icon(size, transparent=False):
+    mode = "RGBA" if transparent else "RGB"
+    image = Image.new(mode, (size,size), (0,0,0,0) if transparent else "#292D31")
+    d = ImageDraw.Draw(image)
+    sc=size/512
+    p=lambda n:int(n*sc)
+    gold="#D8B66A"; light="#F2D99A"; dark="#8E7138"
+    d.ellipse((p(42),p(42),p(470),p(470)),outline=dark,width=max(1,p(3)))
+    d.ellipse((p(52),p(52),p(460),p(460)),outline=gold,width=max(1,p(2)))
+    d.arc((p(66),p(66),p(446),p(446)),205,335,fill=light,width=max(1,p(2)))
+    try:
+        big=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",p(78))
+        small=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",p(31))
+    except OSError:
+        big=small=ImageFont.load_default()
+    label="V2RAY"; bb=d.textbbox((0,0),label,font=big); w=bb[2]-bb[0]
+    d.text(((size-w)/2,p(184)-bb[1]),label,font=big,fill=light)
+    d.line((p(170),p(292),p(342),p(292)),fill=dark,width=max(1,p(2)))
+    sig="sadi"; sb=d.textbbox((0,0),sig,font=small); sw=sb[2]-sb[0]
+    d.text(((size-sw)/2,p(310)-sb[1]),sig,font=small,fill=gold)
+    return image
+icon_source=make_icon(512)
+foreground=make_icon(432,True)
+resource_root=root/"res"
+(resource_root/"values").mkdir(parents=True,exist_ok=True)
+(resource_root/"values/v2ray_sadi_colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="v2ray_sadi_icon_background">#292D31</color></resources>\\n')
+adaptive='''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/v2ray_sadi_icon_background" />
-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+<background android:drawable="@color/v2ray_sadi_icon_background" />
+<foreground android:drawable="@mipmap/ic_launcher_foreground" />
+<monochrome android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
 '''
-adaptive_dir = resource_root / "mipmap-anydpi-v26"
-adaptive_dir.mkdir(parents=True, exist_ok=True)
-(adaptive_dir / "ic_launcher.xml").write_text(adaptive)
-(adaptive_dir / "ic_launcher_round.xml").write_text(adaptive)
-
-for density, pixels in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-    resource_dir = resource_root / f"mipmap-{density}"
-    resource_dir.mkdir(parents=True, exist_ok=True)
-    icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher.png", format="PNG", optimize=True)
-    icon_source.resize((pixels, pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher_round.png", format="PNG", optimize=True)
-    fg_pixels = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}[density]
-    foreground.resize((fg_pixels, fg_pixels), Image.Resampling.LANCZOS).save(resource_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
-icon_source.save(root / "ic_launcher-web.png", format="PNG", optimize=True)
-
+ad=resource_root/"mipmap-anydpi-v26"; ad.mkdir(parents=True,exist_ok=True)
+(ad/"ic_launcher.xml").write_text(adaptive); (ad/"ic_launcher_round.xml").write_text(adaptive)
+for density,pixels in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+    rd=resource_root/f"mipmap-{density}"; rd.mkdir(parents=True,exist_ok=True)
+    icon_source.resize((pixels,pixels),Image.Resampling.LANCZOS).save(rd/"ic_launcher.png",format="PNG",optimize=True)
+    icon_source.resize((pixels,pixels),Image.Resampling.LANCZOS).save(rd/"ic_launcher_round.png",format="PNG",optimize=True)
+    fg={"mdpi":108,"hdpi":162,"xhdpi":216,"xxhdpi":324,"xxxhdpi":432}[density]
+    foreground.resize((fg,fg),Image.Resampling.LANCZOS).save(rd/"ic_launcher_foreground.png",format="PNG",optimize=True)
+icon_source.save(root/"ic_launcher-web.png",format="PNG",optimize=True)
 
 # --- V2ray Sadi glass dashboard and smart server selection ---
 theme = root / "java/com/v2ray/ang/ui/mobile/compose/Theme.kt"
@@ -366,6 +363,36 @@ replace_once(theme,
 replace_once(theme,
     "    surfaceContainerHighest = Color(0xFF333234), // Dark Gray",
     "    surfaceContainerHighest = Color(0xFF203A55), // Highlight glass")
+# --- Premium graphite/gold glass UI and tactile raised tabs ---
+tabbar=root/"java/com/v2ray/ang/ui/mobile/main/component/MainGroupTab.kt"
+replace_once(tabbar,"import androidx.compose.foundation.BorderStroke\\n","import androidx.compose.animation.core.animateFloatAsState\\nimport androidx.compose.foundation.BorderStroke\\n")
+replace_once(tabbar,"import androidx.compose.foundation.background\\n","import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n")
+replace_once(tabbar,"import androidx.compose.ui.draw.clip\\n","import androidx.compose.ui.draw.clip\\nimport androidx.compose.ui.draw.shadow\\n")
+replace_once(tabbar,"import androidx.compose.ui.graphics.Color\\n","import androidx.compose.ui.graphics.Brush\\nimport androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.graphics.graphicsLayer\\n")
+replace_once(tabbar,"private val TAB_BAR_PADDING = 3.dp","private val TAB_BAR_PADDING = 4.dp")
+replace_once(tabbar,"private val TAB_SPACING = 2.dp","private val TAB_SPACING = 5.dp")
+replace_once(tabbar,"private val TAB_HEIGHT = 30.dp","private val TAB_HEIGHT = 35.dp")
+replace_once(tabbar,".padding(horizontal = 12.dp, vertical = 6.dp),",".padding(horizontal = 10.dp, vertical = 3.dp),")
+replace_once(tabbar,"color = if (dark) colors.surfaceContainerHigh else colors.surface,\\n        border = BorderStroke(0.5.dp, colors.outlineVariant.copy(alpha = if (dark) 0.6f else 0.35f)),\\n        shadowElevation = 3.dp","color = if (dark) Color(0xCC303438) else colors.surface,\\n        border = BorderStroke(0.8.dp, Color(0x66D8B66A)),\\n        shadowElevation = 7.dp")
+replace_once(tabbar,"    val colors = MaterialTheme.colorScheme\\n    val bringIntoView","    val colors = MaterialTheme.colorScheme\\n    val selectedScale by animateFloatAsState(if (selected) 1.035f else 1f, label = \"selected-tab-scale\")\\n    val bringIntoView")
+replace_once(tabbar,"            .clip(CircleShape)\\n            .background(if (selected) colors.primary.copy(alpha = 0.12f) else Color.Transparent)\\n            .selectable","            .graphicsLayer { scaleX = selectedScale; scaleY = selectedScale }\\n            .shadow(if (selected) 8.dp else 0.dp, CircleShape)\\n            .clip(CircleShape)\\n            .background(if (selected) Brush.verticalGradient(listOf(Color(0xFFF0D995), Color(0xFFC49A4A))) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))\\n            .border(if (selected) 1.dp else 0.dp, if (selected) Color(0xFFFFE9B2) else Color.Transparent, CircleShape)\\n            .selectable")
+replace_once(tabbar,"color = if (selected) colors.primary else colors.onSurfaceVariant,","color = if (selected) Color(0xFF25282B) else colors.onSurfaceVariant,")
+replace_once(tabbar,".background(if (selected) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.55f))",".background(if (selected) Color(0xFF34302A) else colors.onSurfaceVariant.copy(alpha = 0.55f))")
+replace_once(tabbar,"color = if (selected) colors.onPrimary else colors.surface,","color = if (selected) Color(0xFFFFE7AA) else colors.surface,")
+replace_once(theme,"primary = Color(0xFF45E4D0), // V2ray Sadi aqua","primary = Color(0xFFD8B66A), // Champagne gold")
+replace_once(theme,"secondary = Color(0xFF9A8CFF), // Soft violet","secondary = Color(0xFFAA8A4B), // Antique gold")
+replace_once(theme,"tertiary = Color(0xFF60D5FF), // Ice blue","tertiary = Color(0xFFF0D995), // Pale gold")
+replace_once(theme,"background = Color(0xFF071426), // Deep navy","background = Color(0xFF17191B), // Graphite")
+replace_once(theme,"surface = Color(0xCC10243B), // Translucent navy glass","surface = Color(0xCC292D31), // Graphite glass")
+replace_once(theme,"surfaceContainerLowest = Color(0xFF081629), // Deep navy","surfaceContainerLowest = Color(0xFF17191B), // Graphite")
+replace_once(theme,"surfaceContainerLow = Color(0xFF0B1B30), // Navy glass","surfaceContainerLow = Color(0xCC222629), // Graphite glass")
+replace_once(theme,"surfaceContainer = Color(0xFF10243B), // Navy glass","surfaceContainer = Color(0xCC292D31), // Graphite glass")
+replace_once(theme,"surfaceContainerHigh = Color(0xFF17304A), // Raised glass","surfaceContainerHigh = Color(0xDD34393D), // Raised graphite glass")
+replace_once(theme,"surfaceContainerHighest = Color(0xFF203A55), // Highlight glass","surfaceContainerHighest = Color(0xEE41474B), // Highlight graphite glass")
+replace_once(theme,"primary = Color(0xFFC0C0C0), // Silver Gray","primary = Color(0xFFD8B66A), // Champagne gold")
+replace_once(theme,"secondary = Color(0xFFf97910), // Orange","secondary = Color(0xFFAA8A4B), // Antique gold")
+replace_once(theme,"tertiary = Color(0xFF83D6B5), // Mint Green","tertiary = Color(0xFFF0D995), // Pale gold")
+replace_once(screen,"top = innerPadding.calculateTopPadding(),","top = (innerPadding.calculateTopPadding() - 7.dp).coerceAtLeast(0.dp),")
 # Configure a persistent signing identity for repeatable APK updates.
 gradle = Path("upstream/V2rayNG/app/build.gradle.kts")
 replace_once(gradle,
