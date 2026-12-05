@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: 2dust/v2rayNG
-          ref: master
+          ref: 9875fb1e73c2c14466d3e2cbf926bf4198a4d053 # known-compatible upstream snapshot
           path: upstream
           submodules: recursive
           fetch-depth: 0
