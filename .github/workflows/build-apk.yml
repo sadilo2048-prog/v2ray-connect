@@ -1,4 +1,4 @@
-name: Build Android APK # V2ray Sadi custom launcher
+name: Build Android APK # V2ray Sadi premium glass UI build
 
 on:
   workflow_dispatch:
