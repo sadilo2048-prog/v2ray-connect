@@ -85,20 +85,102 @@ replace_once(vm,
     'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
-    "import androidx.compose.material3.MaterialTheme\n",
-    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n")
+    "import androidx.compose.material3.MaterialTheme\\n",
+    """import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+""")
 
 replace_once(topbar,
-    "            if (!showSearch) {\n                IconButton(onClick = { onSearchToggle(true) }) {\n",
-    '''            if (!showSearch) {
-                TextButton(onClick = { onAction(MainAction.GetPublicConfig) }) {
-                    Text(stringResource(R.string.get_public_config))
-                }
-                TextButton(onClick = { onMoreMenuAction(MainMoreMenuAction.DeleteInvalid) }) {
-                    Text(stringResource(R.string.remove_failed_configs))
-                }
-                IconButton(onClick = { onSearchToggle(true) }) {
-''')
+    "    AppTopBar(\\n",
+    "    Column(modifier = Modifier.fillMaxWidth()) {\\n        AppTopBar(\\n")
+
+replace_once(topbar,
+    "    )\\n}\\n",
+    """    )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SadiActionButton(
+                modifier = Modifier.weight(1f).height(56.dp),
+                title = stringResource(R.string.get_public_config),
+                subtitle = "Refresh server list",
+                emphasized = true,
+                onClick = { onAction(MainAction.GetPublicConfig) }
+            )
+            SadiActionButton(
+                modifier = Modifier.weight(1f).height(56.dp),
+                title = stringResource(R.string.remove_failed_configs),
+                subtitle = "Remove failed servers",
+                emphasized = false,
+                onClick = { onMoreMenuAction(MainMoreMenuAction.DeleteInvalid) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SadiActionButton(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    emphasized: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(17.dp)
+    val gradient = if (emphasized) {
+        listOf(Color(0xFFF2D99A), Color(0xFFC49A4A), Color(0xFF8E7138))
+    } else {
+        listOf(Color(0xFF41474B), Color(0xFF292D31), Color(0xFF202427))
+    }
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = shape,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, if (emphasized) Color(0xFFFFE7AA) else Color(0x88D8B66A)),
+        shadowElevation = if (emphasized) 10.dp else 6.dp
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(gradient)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = title,
+                    color = if (emphasized) Color(0xFF242321) else Color(0xFFF0D995),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = subtitle,
+                    color = if (emphasized) Color(0xFF51452C) else Color(0xFFCAC4B5),
+                    fontSize = 10.sp
+                )
+            }
+        }
+    }
+}
+""")
 
 replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
@@ -370,8 +452,8 @@ replace_once(tabbar,"import androidx.compose.foundation.background\n","import an
 replace_once(tabbar,"import androidx.compose.ui.draw.clip\n","import androidx.compose.ui.draw.clip\nimport androidx.compose.ui.draw.shadow\n")
 replace_once(tabbar,"import androidx.compose.ui.graphics.Color\n","import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.graphicsLayer\n")
 replace_once(tabbar,"private val TAB_BAR_PADDING = 3.dp","private val TAB_BAR_PADDING = 4.dp")
-replace_once(tabbar,"private val TAB_SPACING = 2.dp","private val TAB_SPACING = 5.dp")
-replace_once(tabbar,"private val TAB_HEIGHT = 30.dp","private val TAB_HEIGHT = 35.dp")
+replace_once(tabbar,"private val TAB_SPACING = 2.dp","private val TAB_SPACING = 7.dp")
+replace_once(tabbar,"private val TAB_HEIGHT = 30.dp","private val TAB_HEIGHT = 40.dp")
 replace_once(tabbar,".padding(horizontal = 12.dp, vertical = 6.dp),",".padding(horizontal = 10.dp, vertical = 3.dp),")
 replace_once(tabbar,"color = if (dark) colors.surfaceContainerHigh else colors.surface,\n        border = BorderStroke(0.5.dp, colors.outlineVariant.copy(alpha = if (dark) 0.6f else 0.35f)),\n        shadowElevation = 3.dp","color = if (dark) Color(0xCC303438) else colors.surface,\n        border = BorderStroke(0.8.dp, Color(0x66D8B66A)),\n        shadowElevation = 7.dp")
 replace_once(tabbar,"    val colors = MaterialTheme.colorScheme\n    val bringIntoView","    val colors = MaterialTheme.colorScheme\n    val selectedScale by animateFloatAsState(if (selected) 1.035f else 1f, label = \"selected-tab-scale\")\n    val bringIntoView")
