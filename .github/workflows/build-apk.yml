@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - experiment/quality-sources
     paths:
       - ".github/workflows/build-apk.yml"
       - "scripts/**"
