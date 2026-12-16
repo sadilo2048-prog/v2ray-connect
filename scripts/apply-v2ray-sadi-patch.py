@@ -85,7 +85,7 @@ replace_once(vm,
     'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
-    "import androidx.compose.material3.MaterialTheme\\n",
+    "import androidx.compose.material3.MaterialTheme\n",
     """import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.BorderStroke
@@ -107,11 +107,11 @@ import androidx.compose.material3.Text
 """)
 
 replace_once(topbar,
-    "    AppTopBar(\\n",
-    "    Column(modifier = Modifier.fillMaxWidth()) {\\n        AppTopBar(\\n")
+    "    AppTopBar(\n",
+    "    Column(modifier = Modifier.fillMaxWidth()) {\n        AppTopBar(\n")
 
 replace_once(topbar,
-    "    )\\n}\\n",
+    "    )\n}\n",
     """    )
         Row(
             modifier = Modifier
