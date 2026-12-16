@@ -82,7 +82,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/mini.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-vmess"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_ID = "v2ray-sadi-ss"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://radarhub.top/v2ray.txt"\nprivate const val PUBLIC_FALLBACK_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
@@ -256,7 +256,7 @@ replace_once(vm,
         resetTestStatus()
         if (shouldAutoSelect) viewModelScope.launch(ioDispatcher) {
             val groupId = uiState.value.selectedGroupId
-            if (groupId == PUBLIC_CURATED_SUBSCRIPTION_ID) {
+            if (groupId == PUBLIC_CURATED_SUBSCRIPTION_ID || groupId == PUBLIC_FALLBACK_SUBSCRIPTION_ID) {
                 AngConfigManager.keepBestServers(groupId, 20)
                 AngConfigManager.sortByTestResultsForSub(groupId)
                 cacheMutex.withLock { groupDataCache.clear() }
