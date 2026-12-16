@@ -185,7 +185,7 @@ private fun SadiActionButton(
 
 replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
-    '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n    <string name="remove_failed_configs">Clean Failed</string>\n')
+    '    <string name="app_name" translatable="false">V2ray Sadi</string>\n    <string name="get_public_config">Get Config</string>\n    <string name="remove_failed_configs">Clean Config</string>\n')
 
 replace_once(vm,
     """    fun removeServerAndRefresh(guid: String) {
@@ -386,7 +386,7 @@ replace_once(screen,
 """,
     """        Scaffold(
             modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color(0xFF071426), Color(0xFF10243B), Color(0xFF17162F)))
+                Brush.verticalGradient(listOf(Color(0xFF151719), Color(0xFF25292C), Color(0xFF17191B)))
             ),
             containerColor = Color.Transparent,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
@@ -466,6 +466,12 @@ replace_once(theme,"primary = Color(0xFF45E4D0), // V2ray Sadi aqua","primary = 
 replace_once(theme,"secondary = Color(0xFF9A8CFF), // Soft violet","secondary = Color(0xFFAA8A4B), // Antique gold")
 replace_once(theme,"tertiary = Color(0xFF60D5FF), // Ice blue","tertiary = Color(0xFFF0D995), // Pale gold")
 replace_once(theme,"background = Color(0xFF071426), // Deep navy","background = Color(0xFF17191B), // Graphite")
+replace_once(theme,
+    'MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT, "0")',
+    'MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT, "2")')
+replace_once(theme,
+    'MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, true)',
+    'MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, false)')
 replace_once(theme,"surface = Color(0xCC10243B), // Translucent navy glass","surface = Color(0xCC292D31), // Graphite glass")
 replace_once(theme,"surfaceContainerLowest = Color(0xFF081629), // Deep navy","surfaceContainerLowest = Color(0xFF17191B), // Graphite")
 replace_once(theme,"surfaceContainerLow = Color(0xFF0B1B30), // Navy glass","surfaceContainerLow = Color(0xCC222629), // Graphite glass")
