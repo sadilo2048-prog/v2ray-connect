@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - experiment/quality-sources
+      - experiment/premium-glass-ui-2026-12-16
     paths:
       - ".github/workflows/build-apk.yml"
       - "scripts/**"
