@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Publish a small, protocol-validated V2Ray subscription from one upstream."""
+# Generated output is committed by the dedicated refresh workflow.
 import json
 import urllib.request
 from pathlib import Path
