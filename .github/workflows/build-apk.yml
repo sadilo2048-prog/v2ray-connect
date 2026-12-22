@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - experiment/quality-sources
+      - experiment/one-source-quality-2026-12-22
     paths:
       - ".github/workflows/build-apk.yml"
       - "scripts/**"
