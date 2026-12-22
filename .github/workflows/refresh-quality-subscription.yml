@@ -34,7 +34,7 @@ jobs:
         run: python scripts/refresh-quality-subscription.py
       - name: Commit refreshed subscription
         run: |
-          if git diff --quiet -- quality-sub.txt; then
+          if [ -z "$(git status --porcelain -- quality-sub.txt)" ]; then
             echo "Quality subscription is unchanged."
             exit 0
           fi
