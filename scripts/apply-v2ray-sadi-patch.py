@@ -81,7 +81,7 @@ replace_once(vm,
 
 replace_once(vm,
     "class MainViewModel(\n",
-    'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-quality"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt"\n\nclass MainViewModel(\n')
+    'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-quality"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/sadilo2048-prog/v2ray-connect/experiment/one-source-quality-2026-12-22/quality-sub.txt"\n\nclass MainViewModel(\n')
 
 replace_once(topbar,
     "import androidx.compose.material3.MaterialTheme\n",
