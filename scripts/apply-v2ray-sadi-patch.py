@@ -351,7 +351,7 @@ replace_once(screen,
     """                )
                     ConfigActionBar(
                         onGetConfig = { onAction(MainAction.GetPublicConfig) },
-                        onCleanConfig = { onAction(MainAction.RemoveInvalidServers) }
+                        onCleanConfig = { showDelInvalidConfirm = true }
                     )
                 }
             },
