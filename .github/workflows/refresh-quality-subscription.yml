@@ -34,12 +34,12 @@ jobs:
         run: python scripts/refresh-quality-subscription.py
       - name: Commit refreshed subscription
         run: |
-          if [ -z "$(git status --porcelain -- quality-sub.txt)" ]; then
+          if [ -z "$(git status --porcelain -- quality-sub.txt quality-history.json)" ]; then
             echo "Quality subscription is unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add quality-sub.txt
+          git add quality-sub.txt quality-history.json
           git commit -m "Refresh top protocol-validated V2Ray configs"
           git push
