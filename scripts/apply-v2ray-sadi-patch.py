@@ -83,21 +83,8 @@ replace_once(vm,
     "class MainViewModel(\n",
     'private const val PUBLIC_CURATED_SUBSCRIPTION_ID = "v2ray-sadi-quality"\nprivate const val PUBLIC_CURATED_SUBSCRIPTION_URL = "https://raw.githubusercontent.com/sadilo2048-prog/v2ray-connect/experiment/one-source-quality-2026-12-22/quality-sub.txt"\n\nclass MainViewModel(\n')
 
-replace_once(topbar,
-    "import androidx.compose.material3.MaterialTheme\n",
-    "import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n")
-
-replace_once(topbar,
-    "            if (!showSearch) {\n                IconButton(onClick = { onSearchToggle(true) }) {\n",
-    '''            if (!showSearch) {
-                TextButton(onClick = { onAction(MainAction.GetPublicConfig) }) {
-                    Text(stringResource(R.string.get_public_config))
-                }
-                TextButton(onClick = { onMoreMenuAction(MainMoreMenuAction.DeleteInvalid) }) {
-                    Text(stringResource(R.string.remove_failed_configs))
-                }
-                IconButton(onClick = { onSearchToggle(true) }) {
-''')
+# Keep the top bar focused on navigation and compact icon actions.
+# Get Config and Clean Config live together in a dedicated full-width action row.
 
 replace_once(strings,
     '    <string name="app_name" translatable="false">v2rayNG</string>\n',
@@ -296,6 +283,79 @@ replace_once(screen,
 replace_once(screen,
     "import androidx.compose.ui.layout.onSizeChanged\n",
     "import androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.layout.onSizeChanged\n")
+
+config_actions = root / "java/com/v2ray/ang/ui/mobile/main/component/ConfigActionBar.kt"
+config_actions.write_text("""package com.v2ray.ang.ui.mobile.main.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.v2ray.ang.R
+
+@Composable
+fun ConfigActionBar(
+    onGetConfig: () -> Unit,
+    onCleanConfig: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Button(
+            onClick = onGetConfig,
+            modifier = Modifier.weight(1f).height(44.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        ) {
+            Text(stringResource(R.string.get_public_config), maxLines = 1)
+        }
+        OutlinedButton(
+            onClick = onCleanConfig,
+            modifier = Modifier.weight(1f).height(44.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.error
+            )
+        ) {
+            Text(stringResource(R.string.remove_failed_configs), maxLines = 1)
+        }
+    }
+}
+""")
+
+replace_once(screen,
+    "            topBar = {\n                MainTopBar(",
+    "            topBar = {\n                Column {\n                    MainTopBar(")
+
+replace_once(screen,
+    "                )\n            },\n            floatingActionButton = {},",
+    """                )
+                    ConfigActionBar(
+                        onGetConfig = { onAction(MainAction.GetPublicConfig) },
+                        onCleanConfig = { onAction(MainAction.RemoveInvalidServers) }
+                    )
+                }
+            },
+            floatingActionButton = {},""")
 replace_once(screen,
     """        Scaffold(
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
